@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקורא האישי שלי</title>
+  <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --card-color: #ffffff;
+            --primary-color: #4a90e2;
+            --text-color: #222;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center; /* ממקם במרכז במחשב */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box; /* חשוב לחישוב רוחב נכון */
+        }
+
+        .container {
+            background-color: var(--card-color);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            /* במחשב - גובה מינימלי יפה */
+            min-height: 500px;
+        }
+
+        h1 { font-size: 1.5rem; margin: 0 0 10px 0; color: #555; }
+
+        #counter {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        #content-display {
+            font-size: 1.6rem; /* פונט גדול כברירת מחדל */
+            line-height: 1.6;
+            flex-grow: 1; /* תופס את כל המקום הפנוי */
+            display: flex;
+            align-items: flex-start; /* מתחיל מלמעלה */
+            justify-content: center;
+            text-align: justify; /* יישור דו צדדי לקריאה נוחה */
+            overflow-y: auto; /* גלילה אם הטקסט ארוך */
+            white-space: pre-wrap;
+            padding: 10px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr; /* כפתור אמצעי רחב יותר */
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            touch-action: manipulation; /* מונע זום בלחיצה כפולה בנייד */
+        }
+
+        .nav-btn { background-color: #f0f0f0; color: #333; }
+        .random-btn { background-color: var(--primary-color); color: white; }
+
+        /* --- כאן הקסם לנייד --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 0; /* בלי רווחים בצדדים */
+                align-items: flex-start; /* הצמדה למעלה */
+                background-color: white; /* רקע לבן חלק בנייד */
+            }
+
+            .container {
+                box-shadow: none; /* ביטול הצל */
+                border-radius: 0; /* ביטול הפינות העגולות */
+                height: 100vh; /* תופס את כל גובה המסך */
+                max-width: 100%; /* תופס את כל רוחב המסך */
+                padding: 20px 15px; /* שוליים פנימיים דקים יותר */
+            }
+
+            h1 { font-size: 1.2rem; }
+
+            #content-display {
+                font-size: 1.4rem; /* גודל נוח לקריאה בנייד */
+                text-align: right; /* בנייד עדיף מיושר לימין בד"כ */
+                align-items: center; /* ממקם במרכז המסך */
+            }
+
+            .controls {
+                gap: 5px; /* כפתורים צמודים יותר */
+            }
+
+            button {
+                padding: 20px 10px; /* כפתורים גבוהים שקל ללחוץ באצבע */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>דברי אמת</h1>
+        <div id="counter">טוען נתונים...</div>
+
+        <div id="content-display" class="loading">
+            מתחבר לגוגל דוקס...
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">▶ הקודם</button>
+            <button class="random-btn" onclick="showRandom()">🎲 אקראי</button>
+            <button class="nav-btn" id="nextBtn" onclick="navigate(1)">הבא ◀</button>
+        </div>
+    </div>
+
+    <script>
+        // *** כאן מדביקים את הלינק שקיבלת מה-Apps Script ***
+        const API_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AehSKLh_pkI2qfxJcktiDrEq3T8Oe_LwdR27ySc2GiS2d5l57dxmi-pX3uVg7U32Nbzlr01B_m_meYhBBlEoGl9eug8chDmUUx-h9ivFcrflS4PzeC4w2hZwAxiIUKSqJ1ee9DpBYSIaRwGAsiHP8dRb7bnHDN_WaFGGNMusn7XzTiSKm9nQ_xT2uOAJV1famQhSgW442efmUpDuqRihmHJX-sCqyFHb2o_kzJII24D5toPC723LM0EMr5IuSt0dKUQ71Lr_3nR3W_7FTQoaTHeBi-hSJvXq-t1kfYXEbmsK&lib=MpIRPH15OdL0cDBBpRq2T4C0KPJJ7LHcD';
+
+        let contents = [];
+        let currentIndex = 0;
+
+        async function loadData() {
+            try {
+                const response = await fetch(API_URL);
+                const json = await response.json();
+                contents = json.data;
+
+                if (contents.length > 0) {
+                    // מתחיל מההתחלה כברירת מחדל
+                    currentIndex = 0;
+                    updateDisplay();
+                } else {
+                    document.getElementById('content-display').innerText = "המסמך ריק";
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('content-display').innerText = "שגיאה בטעינת הנתונים. ודא שהלינק תקין.";
+            }
+        }
+
+        function updateDisplay() {
+            // עדכון הטקסט
+            const textDiv = document.getElementById('content-display');
+            textDiv.innerText = contents[currentIndex];
+            textDiv.classList.remove('loading');
+
+            // עדכון המספרים (למשל: 5 / 120)
+            document.getElementById('counter').innerText = `קטע ${currentIndex + 1} מתוך ${contents.length}`;
+
+            // ניהול כפתורים (לא לאפשר "הקודם" בהתחלה וכו')
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = (currentIndex === contents.length - 1);
+        }
+
+        // פונקציה לדפדוף קדימה ואחורה
+        function navigate(direction) {
+            const newIndex = currentIndex + direction;
+            if (newIndex >= 0 && newIndex < contents.length) {
+                currentIndex = newIndex;
+                updateDisplay();
+            }
+        }
+
+        // פונקציה לבחירה אקראית
+        function showRandom() {
+            if (contents.length === 0) return;
+            // בוחר מספר רנדומלי בטווח
+            currentIndex = Math.floor(Math.random() * contents.length);
+            updateDisplay();
+        }
+
+        // תמיכה במקלדת (חצים במחשב)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "ArrowLeft") navigate(1); // עברית הפוך
+            if (event.key === "ArrowRight") navigate(-1);
+        });
+
+        // התחלה
+        loadData();
+    </script>
+</body>
+</html>
